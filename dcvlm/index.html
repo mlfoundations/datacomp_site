@@ -1,16 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-   <style>
-  .code-box {
-    font-family: monospace;
-    background-color: #f0f0f0;
-    border: 1px solid #ccc;
-    padding: 5px;
-    display: inline-block;
-    margin: 5px 0;
-  	}
-     </style>
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-PQEPB7QH14"></script>
     <script>
@@ -20,14 +10,13 @@
 
       gtag('config', 'G-PQEPB7QH14');
     </script>
-    
+
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="In search of the next generation of multimodal datasets" />
-    <meta name="author" content="Sarah Pratt" />
-    
-    <title>DataComp</title>
+    <meta name="description" content="DataComp-VLM: a benchmark for data curation for vision-language models, and DCVLM-Baseline, an improved open VLM training dataset" />
+
+    <title>DataComp - VLM</title>
 
     <!-- Favicon -->
     <link rel="shortcut icon" href="../assets/images/corner.png" type="image/x-icon">
@@ -40,6 +29,125 @@
     <!-- StyleSheets -->
     <link rel="stylesheet" href="../assets/css/style.css" />
 
+    <!-- DCVLM page styles: the DataComp layout, with the panels, tiles and Q -> A blocks of the DCVLM poster -->
+    <style>
+      :root {
+        --vlm: #E05A8A;          /* DCVLM accent, as on the DataComp landing page */
+        --vlm-dark: #B93C6B;
+        --vlm-tint: #FCEDF2;
+        --dc-gold: #EBB14B;      /* DataComp series palette (see DataComp-CLIP) */
+        --dc-red: #EB725F;
+        --dc-blue: #5594F5;
+        --dc-green: #69C39E;
+        --dc-purple: #7E49D4;
+        --line: #E4E6EA;
+      }
+      .vlm-accent { color: var(--vlm); }
+      #home .home { padding-bottom: 1rem; }
+      .vlm-scroll { overflow-x: auto; }
+      .vlm-two > div, .vlm-panel__grid > *, .vlm-figs2 > * { min-width: 0; }
+      @media screen and (max-width: 700px) {
+        .vlm-panel { padding: 1.25rem 1.1rem; }
+        .vlm-inline-fig { grid-template-columns: 1fr; }
+        .vlm-inline-fig img { max-width: 14rem; }
+        .vlm-hero__logo { width: 150px; }
+      }
+
+      /* hero */
+      .vlm-hero__logo { width: 210px; height: auto; float: left; margin-right: 0.5rem; }
+      .vlm-hero__title { padding-top: 2.6rem; }
+      .btn-vlm {
+        display: inline-block; background-color: var(--vlm); color: #FFFFFF;
+        padding: 0.75rem 1.5rem; border-radius: 3rem; font-weight: var(--font-semi-bold);
+        transition: 0.3s; margin: 0 0.4rem 0.6rem 0;
+      }
+      .btn-vlm:hover { background-color: var(--vlm-dark); }
+      .btn-vlm i { vertical-align: -2px; margin-right: 0.3rem; }
+      .btn-vlm--ghost { background: transparent; color: var(--vlm); box-shadow: inset 0 0 0 2px var(--vlm); }
+      .btn-vlm--ghost:hover { background: var(--vlm-tint); }
+
+      /* full-width banner, as on the poster */
+      .vlm-banner { background: var(--vlm-tint); margin-top: 1.5rem; padding: 2.75rem 1.5rem; text-align: center; }
+      .vlm-banner__q { font-size: var(--h3-font-size); color: var(--text-color); font-weight: 400; }
+      .vlm-banner__a { font-size: 2.4rem; line-height: 1.25; color: var(--title-color); font-weight: 400; margin-top: 0.4rem; }
+      .vlm-banner__a b { font-weight: 700; color: var(--vlm); }
+      .vlm-banner__sub { margin-top: 0.6rem; color: var(--text-color); }
+      @media screen and (max-width: 700px) { .vlm-banner__a { font-size: 1.7rem; } }
+
+      /* stat tiles */
+      .vlm-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: 2.5rem; }
+      .vlm-tile { background: var(--vlm-tint); border-radius: 1rem; padding: 1.1rem 0.5rem; text-align: center; }
+      .vlm-tile__n { font-size: 2.3rem; font-weight: 700; color: var(--vlm); line-height: 1.1; }
+      .vlm-tile__l { color: var(--text-color); font-size: var(--small-font-size); }
+      @media screen and (max-width: 700px) { .vlm-tiles { grid-template-columns: repeat(2, 1fr); } }
+
+      /* section headings */
+      .vlm-h2 { font-size: var(--second-biggest-font-size, 1.75rem); margin-bottom: 0.4rem; }
+      .vlm-lead { font-size: var(--h3-font-size); color: var(--text-color); margin-bottom: 1.75rem; }
+
+      /* participate steps */
+      .vlm-steps { display: grid; gap: 1rem; margin-top: 1rem; }
+      .vlm-steps p { margin: 0; }
+      .vlm-fig { display: block; width: 100%; height: auto; }
+      .vlm-figcap { text-align: center; font-size: var(--small-font-size); color: var(--text-color-light); margin-top: 0.5rem; }
+
+      /* tables */
+      .vlm-two { display: grid; grid-template-columns: 1.25fr 1fr; gap: 2.5rem; align-items: start; margin-top: 3rem; }
+      @media screen and (max-width: 968px) { .vlm-two { grid-template-columns: 1fr; } }
+      .vlm-table { width: 100%; border-collapse: collapse; font-size: var(--small-font-size); font-variant-numeric: tabular-nums; }
+      .vlm-table th { text-align: right; font-weight: 600; color: var(--title-color); padding: 0.55rem 0.6rem; border-bottom: 2px solid var(--title-color); }
+      .vlm-table td { text-align: right; padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--line); }
+      .vlm-table th:first-child, .vlm-table td:first-child { text-align: left; }
+      .vlm-h3 { font-size: var(--h3-font-size); margin-bottom: 0.75rem; }
+
+      .vlm-tiers { display: grid; gap: 0.75rem; }
+      .vlm-tier { display: flex; align-items: center; gap: 1rem; background: var(--vlm-tint); border-radius: 0.9rem; padding: 0.7rem 1rem; }
+      .vlm-tier__n { font-size: 2rem; font-weight: 700; color: var(--vlm); min-width: 3.2rem; text-align: center; }
+      .vlm-tier__t b { display: block; color: var(--title-color); }
+      .vlm-tier__t span { font-size: var(--small-font-size); }
+
+      /* finding panels: rounded, colour-bordered, Q -> A */
+      .vlm-panels { display: grid; gap: 2rem; }
+      .vlm-panel { border: 3px solid var(--c); border-radius: 1.5rem; padding: 1.75rem 2rem; background: #FFFFFF; }
+      .vlm-panel--gold { --c: var(--dc-gold); }
+      .vlm-panel--red { --c: var(--dc-red); }
+      .vlm-panel--green { --c: var(--dc-green); }
+      .vlm-panel__tag { display: inline-block; font-size: var(--smaller-font-size); font-weight: 600; color: var(--c);
+        background: color-mix(in srgb, var(--c) 14%, white); border-radius: 2rem; padding: 0.15rem 0.8rem; margin-bottom: 0.6rem; }
+      .vlm-panel__title { font-size: 1.6rem; margin-bottom: 0.9rem; }
+      .vlm-panel__grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 2rem; align-items: center; }
+      @media screen and (max-width: 968px) { .vlm-panel__grid { grid-template-columns: 1fr; } }
+      .vlm-qa__q { font-weight: 600; color: var(--title-color); font-size: var(--h3-font-size); }
+      .vlm-qa__a { margin-top: 0.3rem; }
+      .vlm-qa__a::before { content: "\2192\00a0"; color: var(--c); font-weight: 700; }
+      .vlm-qa + .vlm-qa { margin-top: 1.1rem; }
+      .vlm-num { color: var(--c); font-weight: 700; }
+      .vlm-bullets { margin-top: 1rem; padding-left: 1.1rem; list-style: none; }
+      .vlm-bullets li { position: relative; margin-top: 0.45rem; }
+      .vlm-bullets li::before { content: ""; position: absolute; left: -1.05rem; top: 0.55em; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--c); }
+      .vlm-chips { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
+      .vlm-chip { border-radius: 0.8rem; padding: 0.45rem 0.8rem; font-size: var(--small-font-size); background: color-mix(in srgb, var(--c) 10%, white); }
+      .vlm-chip b { color: var(--title-color); }
+      .vlm-chip--on { box-shadow: inset 0 0 0 2px var(--c); background: color-mix(in srgb, var(--c) 18%, white); }
+      .vlm-inline-fig { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; align-items: center; margin-top: 1.25rem; }
+
+      /* results */
+      .vlm-callout { background: color-mix(in srgb, var(--dc-green) 14%, white); border-radius: 1rem; padding: 1rem 1.4rem; text-align: center;
+        font-size: var(--h3-font-size); color: var(--title-color); margin-top: 1.5rem; }
+      .vlm-callout b { color: #2F8F68; }
+      .vlm-figs2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: center; }
+      @media screen and (max-width: 700px) { .vlm-figs2 { grid-template-columns: 1fr; } }
+
+      /* release */
+      .vlm-links { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; margin-top: 1.5rem; }
+      @media screen and (max-width: 700px) { .vlm-links { grid-template-columns: 1fr; } }
+      .vlm-link { display: flex; gap: 1rem; align-items: center; border: 1px solid #2b2b2b; border-radius: 1rem; padding: 1.1rem 1.3rem; transition: 0.2s; }
+      .vlm-link:hover { background: var(--vlm-tint); }
+      .vlm-link i { font-size: 2rem; color: var(--vlm); }
+      .vlm-link b { display: block; color: var(--title-color); }
+      .vlm-link span { font-size: var(--small-font-size); color: var(--text-color); overflow-wrap: anywhere; }
+      .vlm-link > div { min-width: 0; }
+    </style>
   </head>
   <body>
 
@@ -52,145 +160,208 @@
             <li class="nav__item">
               <a href="#home" class="nav__link active__link">Home</a>
             </li>
-            <!-- <li class="nav__item">
-              <a href="#participate" class="nav__link">Participate</a>
+            <li class="nav__item">
+              <a href="#benchmark" class="nav__link">Benchmark</a>
             </li>
             <li class="nav__item">
-              <a href="" class="nav__link">Tracks</a>
+              <a href="#findings" class="nav__link">Findings</a>
             </li>
             <li class="nav__item">
-              <a href="#track2" class="nav__link">Track 2</a>
+              <a href="#results" class="nav__link">Results</a>
             </li>
-            <li class="nav__item">
-              <a href="" class="nav__link">FAQs</a>
-            </li>
-            <li class="nav__item">
-              <a href="./leaderboard.html#leaderboard" class="nav__link">Leaderboard</a>
-            </li>
-            <li class="nav__item">
-              <a href="" class="nav__link">Workshop</a>
-            </li>
-            <li class="nav__item">
-              <a href="" class="nav__link">Team</a>
-            </li> -->
           </ul>
         </div>
         <div class="ham__btn">
           <i class="bx bx-grid-alt"></i>
         </div>
+        <a href="https://github.com/mlfoundations/dcvlm" class="btn-vlm btn__header" style="margin:0">Code</a>
       </nav>
     </header>
     <!-- Header Part End -->
 
     <!-- Main content body start  -->
     <main class="main">
-      <!-- Home  -->
-      
-     
-      
+
+      <!-- Home -->
       <section class="section container" id="home">
         <div class="home grid">
-
           <div class="home__data">
 
-			<div style="padding-top: 1rem;">
-				 <img width="200" height="8" src="../assets/images/datacomplang.png" align="left"> <p>   <br></br><h1 class="home__title"> &nbsp;DataComp - VLM </h1>
-			</div>
+            <div style="padding-top: 1rem;">
+              <img class="vlm-hero__logo" src="../assets/images/svgs/datacompvlm.svg" alt="DataComp-VLM logo">
+              <h1 class="home__title vlm-hero__title"> &nbsp;DataComp - VLM </h1>
+            </div>
 
             <p class="home__subhead" style="clear: left;">
-							<br />
-              <b> Welcome to DataComp, </b> the machine learning benchmark where the models are fixed and the 
+              <br />
+              <b> Welcome to DataComp, </b> the machine learning benchmark where the models are fixed and the
               challenge is to find the best possible data! </p>
-              
-              <p class="home__desc" style="clear: left;">
-                <!-- Prior competitions in machine learning have focused on finding the best model, with a fixed set 
-                of training and test data. However, many recent advances (GPT-4, Gemini, LLAMA, Mistral) are due 
-                in part to large and diverse language datasets. DataComp centers the role that data plays by fixing 
-                the training code, and encouraging researchers to innovate by proposing new training sets. We provide 
-                an experimental testbed centered around a new candidate pool of 240T tokens from Common Crawl. 
-                Participants in our benchmark design new filtering techniques or curate new data sources and then 
-                evaluate them by running our standardized language model training code followed by an evaluation on 53 
-                downstream datasets. Our benchmark consists of multiple scales, with various candidate pool sizes and 
-                associated compute budgets ranging from 412M to 7B parameters. This multi-scale design facilitates the 
-                study of scaling trends and makes the benchmark accessible to researchers with varying resources. -->
-          </p>
-              
-              <!-- <p class="home__desc" style="clear: left;">
-                Use <a href='https://docs.google.com/forms/d/e/1FAIpQLSdUmEGT3Opamc-0ieXWTyfvt4udIf0j91ogW5u3tplXlAIw9Q/viewform'> <font color="#47C3CD"><b>this form</b></font> </a> to request access to the full Datacomp-LM data pool. 
-            </p> -->
-            <!-- <a href="./leaderboard.html#first" class="btn1">Paper</a> &nbsp; <a href="./leaderboard.html#first" class="btn1">Code</a> -->
-		  
-	   <!-- <a href="https://arxiv.org/abs/2406.11794" target="_blank" class="btn2">Paper</a> &nbsp; <a href="https://github.com/mlfoundations/dclm" class="btn2">Code</a> &nbsp; <a href="http://data.commoncrawl.org/contrib/datacomp/index.html" class="btn2">Data</a> -->
-     <h1>Coming soon!</h1>
 
-     <!-- <br> <b> Access DCLM-Pool </b>: <br> <span class="code-box">s3://commoncrawl/contrib/datacomp/DCLM-pool/</span> -->
+            <p class="home__desc" style="clear: left;">
+              Modern vision-language models (VLMs) are trained on aggregations of many existing datasets, yet which
+              datasets to include, how to filter them, and in what ratios to mix them remains poorly understood and
+              largely irreproducible. DataComp-VLM (DCVLM) is a benchmark for controlled data-centric experiments on VLMs:
+              we fix the model architecture and training recipe, and participants innovate on the data. We provide a pool
+              of <b>160 public datasets</b> spanning four data types (image-caption pairs, multimodal interleaved documents,
+              text-only data, and multimodal instruction-tuning data) totaling <b>6T multimodal tokens</b>. Participants
+              filter, mix, format and sample this pool to build a training set, train a VLM with our fixed recipe at one of
+              four scales, from 1B parameters and 6.25B tokens to 8B parameters and 200B tokens, and evaluate it on a suite
+              of up to <b>52 downstream evaluations</b> across 9 domains.
+            </p>
+
+            <!-- TODO: add the paper link once the arXiv version is out -->
+            <!-- <a href="https://arxiv.org/abs/XXXX.XXXXX" target="_blank" class="btn-vlm"><i class="bx bx-file"></i>Paper</a> -->
+            <a href="https://github.com/mlfoundations/dcvlm" target="_blank" class="btn-vlm"><i class="bx bxl-github"></i>Code</a>
+            <a href="https://huggingface.co/collections/mlfoundations/dcvlm" target="_blank" class="btn-vlm btn-vlm--ghost"><i class="bx bx-data"></i>Models &amp; Data</a>
           </div>
         </div>
       </section>
 
-      <!-- Security  -->
-      <!-- <section class="section container" id="faqs">
-        <div class="security grid" style="padding-top:10rem;padding-bottom:14rem">
-            
-   
-      
-          <div class="security__data">
-              
-            <h2 class="faq__title" style="padding-bottom:1rem">
-              FAQ <br />
+      <!-- Take-home message, as on the poster -->
+      <section class="vlm-banner">
+        <p class="vlm-banner__q">What makes a good training dataset for Vision-Language Models?</p>
+        <p class="vlm-banner__a"><b>Mixing</b>, not filtering!</p>
+        <p class="vlm-banner__sub">Our open dataset, DCVLM-Baseline, beats the previous best open VLM training dataset by <b class="vlm-accent">+5.4pp</b>.</p>
+      </section>
 
-            </h2>
-            <p class="security__desc">
-                <p  class="security__desc" style="padding-bottom:1rem;">
-                <b> Can I include a piece of data more than once in training? </b> <br > 
-                Yes! For the DCLM-filtering track you can do this by simply including a document multiple times
-                </p>
+      <section class="container">
+        <div class="vlm-tiles">
+          <div class="vlm-tile"><div class="vlm-tile__n">160</div><div class="vlm-tile__l">datasets</div></div>
+          <div class="vlm-tile"><div class="vlm-tile__n">6T</div><div class="vlm-tile__l">multimodal tokens</div></div>
+          <div class="vlm-tile"><div class="vlm-tile__n">52</div><div class="vlm-tile__l">evaluations</div></div>
+          <div class="vlm-tile"><div class="vlm-tile__n">1,000+</div><div class="vlm-tile__l">experiments</div></div>
+        </div>
+      </section>
 
-                <p class="security__desc">
-                  <p  class="security__desc" style="padding-bottom:1rem;">
-                  <b> Can I change the HTML Extraction method </b> <br > Yes! But if you want to participate in the filtering track please use the exact same WARC files as used in DCLMPool 
-                  </p>
-                
-                <p class="security__desc">
-                    <p  class="security__desc" style="padding-bottom:1rem;">
-                    <b> Can we use the same filtering algorithm to enter multiple tracks/scales? </b> <br > Yes! We encourage participation in both tracks and multiple scales. 
-                    </p>
-                
-            <p class="security__desc">
-                <p  class="security__desc" style="padding-bottom:1rem;">
-                <b> Is any data forbidden from use in the Mixing Track? </b> <br > The only data that is explicitly forbidden is the test documents from the evaluation tasks and data that cannot be released publicly. However, we additionally require that external data meets our own safety standards and may be excluded if it does not.
-                </p>
-                
-                    
-                
-            </p>
-          </div>
-          
-          <div>
-        <img align="right"  width="100%" src="../assets/images/svgs/book.svg">
+      <!-- Benchmark -->
+      <section class="section container" id="benchmark">
+        <h2 class="faq__title vlm-h2">How to Participate</h2>
+        <p class="vlm-lead">Fix the model and the recipe, vary only the data.</p>
+
+        <img class="vlm-fig" src="../assets/images/dcvlm/pipeline.png" alt="DCVLM: pick a pool, create your dataset, train your model, evaluate">
+
+        <div class="vlm-steps" style="margin-top: 2rem;">
+          <p><b><font color="#EB725F">A. Choose a scale</font></b> based on your resources: small, medium, large or x-large. Each scale fixes
+            the model size, the training budget and the size of the candidate pool, which is always 30&times; the training budget,
+            so aggressive filtering is possible at every scale.</p>
+          <p><b><font color="#69C39E">B. Create your dataset</font></b> from our pool by formatting, filtering and mixing its four data types:
+            image-caption pairs, multimodal documents, text-only data and instruction-tuning data. The whole pool is
+            decontaminated against all 52 evaluations.</p>
+          <p><b><font color="#7E49D4">C. Train a VLM</font></b> on your dataset with our fixed InternVL3-style recipe: an InternViT-300M vision
+            encoder, a 2-layer MLP projector and a Qwen2.5 language model.</p>
+          <p><b><font color="#5594F5">D. Evaluate the trained model</font></b> on our suite, organized in three nested tiers, and compare your
+            dataset with our baselines.</p>
         </div>
 
-      </div>
-    </section> -->
-      
-      
+        <div class="vlm-two">
+          <div>
+            <h3 class="vlm-h3">Four compute scales</h3>
+            <div class="vlm-scroll"><table class="vlm-table">
+              <tr><th>Scale</th><th>Model</th><th>Tokens</th><th>LLM init</th><th>H100 hrs</th><th>Pool</th></tr>
+              <tr><td><b>small</b></td><td>1B</td><td>6.25B</td><td>Qwen2.5-0.5B</td><td>80</td><td>187.5B</td></tr>
+              <tr><td><b>medium</b></td><td>2B</td><td>25B</td><td>Qwen2.5-1.5B</td><td>640</td><td>750B</td></tr>
+              <tr><td><b>large</b></td><td>4B</td><td>100B</td><td>Qwen2.5-3B</td><td>5,120</td><td>3T</td></tr>
+              <tr><td><b>x-large</b></td><td>8B</td><td>200B</td><td>Qwen2.5-7B</td><td>20,480</td><td>6T</td></tr>
+            </table></div>
+          </div>
+          <div>
+            <h3 class="vlm-h3">Three evaluation tiers</h3>
+            <div class="vlm-tiers">
+              <div class="vlm-tier"><div class="vlm-tier__n">13</div><div class="vlm-tier__t"><b>Validation</b><span>for fast iteration</span></div></div>
+              <div class="vlm-tier"><div class="vlm-tier__n">33</div><div class="vlm-tier__t"><b>Core</b><span>for main results</span></div></div>
+              <div class="vlm-tier"><div class="vlm-tier__n">52</div><div class="vlm-tier__t"><b>Extended</b><span>adds safety, hallucination and reasoning</span></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
 
+      <!-- Findings -->
+      <section class="section container" id="findings">
+        <h2 class="faq__title vlm-h2">What we found</h2>
+        <p class="vlm-lead">1,000+ controlled experiments on filtering and mixing VLM training data.</p>
+
+        <div class="vlm-panels">
+
+          <div class="vlm-panel vlm-panel--gold">
+            <span class="vlm-panel__tag">Filtering</span>
+            <h3 class="vlm-panel__title">Filtering rarely helps</h3>
+            <div class="vlm-panel__grid">
+              <div>
+                <div class="vlm-qa">
+                  <p class="vlm-qa__q">Do quality filters help?</p>
+                  <p class="vlm-qa__a">Barely: the best of 60+ filters gains <span class="vlm-num">+0.8pp</span>.</p>
+                </div>
+                <div class="vlm-inline-fig">
+                  <img class="vlm-fig" src="../assets/images/dcvlm/upstream.png" alt="Downstream filtering gain vs. share of upstream pre-filtered data">
+                  <div class="vlm-qa" style="margin-top:0">
+                    <p class="vlm-qa__q">Why?</p>
+                    <p class="vlm-qa__a">VLM sources are already filtered upstream: the gain from extra filtering drops from <span class="vlm-num">+2.4</span> to <span class="vlm-num">+0.6pp</span>.</p>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <img class="vlm-fig" src="../assets/images/dcvlm/filtering.png" alt="Filtering results at the medium scale">
+                <p class="vlm-figcap">Medium scale, Core average. Hatched: one global threshold.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="vlm-panel vlm-panel--red">
+            <span class="vlm-panel__tag">Mixing</span>
+            <h3 class="vlm-panel__title">Mixing is the dominant lever</h3>
+            <div class="vlm-qa">
+              <p class="vlm-qa__q">Which mixture of image-caption and instruction-tuning data works best?</p>
+              <p class="vlm-qa__a">It depends on scale! <b>Instruction-heavy</b> starts worst, then wins: small-scale rankings don&rsquo;t transfer.</p>
+            </div>
+            <div class="vlm-chips">
+              <span class="vlm-chip"><b>Caption-heavy</b> 65% captions / 15% instructions</span>
+              <span class="vlm-chip"><b>Balanced</b> 40% / 40%</span>
+              <span class="vlm-chip vlm-chip--on"><b>Instruction-heavy</b> 10% / 70%</span>
+            </div>
+            <img class="vlm-fig" style="margin-top:1.25rem" src="../assets/images/dcvlm/mixing.png" alt="Core average vs. training tokens for three mixtures at 1B, 2B and 4B">
+            <ul class="vlm-bullets">
+              <li>Instruction data is scarce, yet ~2&times; repeats still match Caption-heavy on unique data.</li>
+            </ul>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Results -->
+      <section class="section container" id="results">
+        <h2 class="faq__title vlm-h2">DCVLM-Baseline</h2>
+        <p class="vlm-lead">No filtering, just a tuned mixture of all 160 datasets.</p>
+
+        <div class="vlm-panel vlm-panel--green">
+          <div class="vlm-figs2">
+            <img class="vlm-fig" src="../assets/images/dcvlm/baseline_mix.png" alt="DCVLM-Baseline mixture">
+            <img class="vlm-fig" src="../assets/images/dcvlm/baseline_scaling.png" alt="Core average across scales for DCVLM-Baseline and open datasets">
+          </div>
+          <div class="vlm-callout"><b>4B</b> on DCVLM-Baseline beats <b>8B</b> on the best prior open dataset: <b>4&times; less compute</b></div>
+        </div>
+
+        <h3 class="vlm-h3" style="margin-top: 3rem;">Everything is open</h3>
+        <p>The full data pool, the evaluation suite, model checkpoints at four scales and all experimental infrastructure.</p>
+        <div class="vlm-links">
+          <a class="vlm-link" href="https://github.com/mlfoundations/dcvlm" target="_blank"><i class="bx bxl-github"></i><div><b>Code</b><span>github.com/mlfoundations/dcvlm</span></div></a>
+          <a class="vlm-link" href="https://huggingface.co/collections/mlfoundations/dcvlm" target="_blank"><i class="bx bx-data"></i><div><b>Models &amp; Data</b><span>huggingface.co/collections/mlfoundations/dcvlm</span></div></a>
+        </div>
+      </section>
+
+      <div style="padding-bottom: 6rem;"></div>
     </main>
     <!-- Main content body end  -->
 
     <!-- Footer start  -->
-    
-    <!-- <footer class="section" style="background-color: #47C3CD;">
-      <div class="footer2 container grid">
-    </footer> -->
-    
+    <footer class="section" style="background-color: #E05A8A;">
+      <div class="footer2 container grid"></div>
+    </footer>
     <!-- Footer end  -->
 
     <!-- Scroll to top button -->
-    <!-- <a href="#" class="scrollup" id="scroll-up">
+    <a href="#" class="scrollup" id="scroll-up">
       <i class="bx bx-up-arrow-alt scrollup__icon"></i>
-    </a> -->
-
+    </a>
 
     <!-- Javascript -->
     <script src="../assets/js/main.js"></script>
